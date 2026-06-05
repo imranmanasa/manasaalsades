@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>الاختبارات - منصتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            height: 100vh;
+            overflow: hidden;
+            direction: rtl;
+        }
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.05);
+        }
+        .app-header {
+            padding: 1.5rem 1.2rem 0.8rem;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .app-header h1 { font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, #0f172a, #3b82f6); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .main-content { flex: 1; overflow-y: auto; padding: 1rem 1.2rem; }
+        .exam-card {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .exam-title { font-weight: 700; font-size: 1rem; }
+        .exam-desc { font-size: 0.7rem; color: #475569; margin-top: 0.2rem; }
+        .bottom-nav {
+            background: #ffffff;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 1rem 0.8rem;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: #3b82f6; background: rgba(59,130,246,0.1); padding: 0.3rem 0.8rem; border-radius: 2rem; }
+        .no-data { text-align: center; padding: 2rem; color: #94a3b8; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header"><h1>الاختبارات</h1></div>
+    <div class="main-content" id="mainContent"><div class="no-data">⏳ جاري التحميل...</div></div>
+    <div class="bottom-nav">
+        <button class="nav-item" data-page="dashboard.html"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item" data-page="lectures.html"><i class="fas fa-chalkboard-user"></i><span>محاضرات</span></button>
+        <button class="nav-item active"><i class="fas fa-clipboard-list"></i><span>اختبارات</span></button>
+        <button class="nav-item" data-page="books.html"><i class="fas fa-book-open"></i><span>ملازم</span></button>
+        <button class="nav-item" data-page="profile.html"><i class="fas fa-user"></i><span>ملفي</span></button>
+    </div>
+</div>
+<script>
+    (function() {
+        if (!window.supabaseClient) {
+            const SUPABASE_URL = "https://oryctpjgducfvvsjxdnu.supabase.co";
+            const SUPABASE_ANON_KEY = "sb_publishable_wSR_nwwrGeGYCNdNpN8_sw_thUE0TvT";
+            window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+        const supabase = window.supabaseClient;
+
+        let currentUserId = null;
+
+        async function loadExams() {
+            const container = document.getElementById('mainContent');
+            container.innerHTML = `
+                <div class="exam-card" data-exam="الرياضيات" data-subject="الرياضيات">
+                    <div class="exam-title">📐 اختبار الرياضيات - الفصل الأول</div>
+                    <div class="exam-desc">10 أسئلة | 30 دقيقة</div>
+                </div>
+                <div class="exam-card" data-exam="الفيزياء" data-subject="الفيزياء">
+                    <div class="exam-title">⚡ اختبار الفيزياء - الوحدة الأولى</div>
+                    <div class="exam-desc">8 أسئلة | 25 دقيقة</div>
+                </div>
+            `;
+            // إضافة مستمع الأحداث بشكل صحيح باستخدام async function
+            document.querySelectorAll('.exam-card').forEach(card => {
+                card.addEventListener('click', async (e) => {
+                    const examTitle = card.getAttribute('data-exam');
+                    const subject = card.getAttribute('data-subject');
+                    const score = Math.floor(Math.random() * 41) + 60; // 60-100
+                    const total = 100;
+                    const passed = score >= 60;
+                    alert(`تم تقديم الاختبار!\nالنتيجة: ${score}/${total} - ${passed ? 'ناجح' : 'راسب'}`);
+                    // حفظ النتيجة في قاعدة البيانات
+                    const { error } = await supabase.from('exam_results').insert([{
+                        user_id: currentUserId,
+                        exam_title: examTitle,
+                        subject_name: subject,
+                        score: score,
+                        total: total,
+                        date: new Date().toISOString().split('T')[0]
+                    }]);
+                    if (error) {
+                        console.error(error);
+                        alert('حدث خطأ في حفظ النتيجة: ' + error.message);
+                    } else {
+                        alert('تم حفظ النتيجة بنجاح');
+                    }
+                });
+            });
+        }
+
+        async function checkSession() {
+            const { data: { session }, error } = await supabase.auth.getSession();
+            if (error || !session) {
+                window.location.href = "index.html";
+                return;
+            }
+            currentUserId = session.user.id;
+            await loadExams();
+        }
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.getAttribute('data-page');
+                if (page) window.location.href = page;
+            });
+        });
+
+        checkSession();
+    })();
+</script>
+</body>
+</html>

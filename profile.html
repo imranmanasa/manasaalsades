@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ملفي الشخصي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            height: 100vh;
+            overflow: hidden;
+            direction: rtl;
+        }
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.05);
+        }
+        .app-header {
+            padding: 1.5rem 1.2rem 0.8rem;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .app-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f172a, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.2rem;
+        }
+        .profile-card {
+            background: #f8fafc;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .avatar-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1rem;
+            cursor: pointer;
+        }
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .avatar-edit-icon {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            background: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3b82f6;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+        #avatarInput {
+            display: none;
+        }
+        .field {
+            margin-bottom: 1.2rem;
+        }
+        .field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+            color: #1e293b;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-size: 0.9rem;
+            background: white;
+        }
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+        }
+        .field input:disabled {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .save-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .logout-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .message {
+            font-size: 0.8rem;
+            padding: 0.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .success {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .bottom-nav {
+            background: #ffffff;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 1rem 0.8rem;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: #3b82f6; background: rgba(59,130,246,0.1); padding: 0.3rem 0.8rem; border-radius: 2rem; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header"><h1>ملفي الشخصي</h1></div>
+    <div class="main-content">
+        <div class="profile-card">
+            <!-- صورة الملف الشخصي مع رفع -->
+            <div class="avatar-container" id="avatarContainer">
+                <div class="avatar" id="avatarPreview">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="avatar-edit-icon" id="editAvatarBtn">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/jpg">
+            </div>
+
+            <div id="profileMessage" class="message" style="display: none;"></div>
+            <div class="field">
+                <label>📧 البريد الإلكتروني</label>
+                <input type="email" id="emailInput" disabled>
+            </div>
+            <div class="field">
+                <label>📛 الاسم الثلاثي</label>
+                <input type="text" id="fullNameInput" placeholder="مثال: أحمد محمد علي">
+            </div>
+            <div class="field">
+                <label>📍 المحافظة</label>
+                <select id="governorateSelect">
+                    <option value="">اختر المحافظة</option>
+                    <option value="بغداد">بغداد</option>
+                    <option value="البصرة">البصرة</option>
+                    <option value="نينوى">نينوى</option>
+                    <option value="أربيل">أربيل</option>
+                    <option value="السليمانية">السليمانية</option>
+                    <option value="كركوك">كركوك</option>
+                    <option value="النجف">النجف</option>
+                    <option value="كربلاء">كربلاء</option>
+                    <option value="ذي قار">ذي قار</option>
+                    <option value="الأنبار">الأنبار</option>
+                    <option value="بابل">بابل</option>
+                    <option value="واسط">واسط</option>
+                    <option value="صلاح الدين">صلاح الدين</option>
+                    <option value="ديالى">ديالى</option>
+                    <option value="المثنى">المثنى</option>
+                    <option value="ميسان">ميسان</option>
+                    <option value="القادسية">القادسية</option>
+                </select>
+            </div>
+            <button id="saveBtn" class="save-btn"><i class="fas fa-save"></i> حفظ التغييرات</button>
+            <button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+        </div>
+    </div>
+    <div class="bottom-nav">
+        <button class="nav-item" data-page="dashboard.html"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item" data-page="lectures.html"><i class="fas fa-chalkboard-user"></i><span>محاضرات</span></button>
+        <button class="nav-item" data-page="exams.html"><i class="fas fa-clipboard-list"></i><span>اختبارات</span></button>
+        <button class="nav-item" data-page="books.html"><i class="fas fa-book-open"></i><span>ملازم</span></button>
+        <button class="nav-item active"><i class="fas fa-user"></i><span>ملفي</span></button>
+    </div>
+</div>
+<script>
+    (function() {
+        // إعداد Supabase (للمصادقة فقط، الصورة ستُحفظ محلياً)
+        if (!window.supabaseClient) {
+            const SUPABASE_URL = "https://oryctpjgducfvvsjxdnu.supabase.co";
+            const SUPABASE_ANON_KEY = "sb_publishable_wSR_nwwrGeGYCNdNpN8_sw_thUE0TvT";
+            window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+        const supabase = window.supabaseClient;
+
+        let currentUser = null;
+
+        // === دوال الصورة المحلية ===
+        function saveAvatarToLocalStorage(base64Image) {
+            localStorage.setItem('user_avatar', base64Image);
+            // أيضاً إرسال حدث للتحديث في الصفحات الأخرى (اختياري)
+            window.dispatchEvent(new Event('avatar-updated'));
+        }
+
+        function loadAvatarFromLocalStorage() {
+            return localStorage.getItem('user_avatar');
+        }
+
+        function displayAvatar(imageUrl) {
+            const avatarDiv = document.getElementById('avatarPreview');
+            if (imageUrl && imageUrl !== 'null') {
+                avatarDiv.innerHTML = `<img src="${imageUrl}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+            } else {
+                avatarDiv.innerHTML = '<i class="fas fa-user"></i>';
+            }
+        }
+
+        // رفع الصورة وتحويلها إلى base64
+        function handleAvatarUpload(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64 = e.target.result;
+                saveAvatarToLocalStorage(base64);
+                displayAvatar(base64);
+                showMessage("تم تحديث الصورة الشخصية وحفظها في المتصفح", "success");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // === باقي دوال الملف الشخصي (الاسم والمحافظة) ===
+        async function loadProfile() {
+            const { data: { session }, error } = await supabase.auth.getSession();
+            if (error || !session) {
+                window.location.href = "index.html";
+                return;
+            }
+            currentUser = session.user;
+            document.getElementById('emailInput').value = currentUser.email || '';
+
+            // جلب الاسم والمحافظة من Supabase
+            const { data: profile, error: profileError } = await supabase
+                .from('profiles')
+                .select('full_name, governorate')
+                .eq('id', currentUser.id)
+                .maybeSingle();
+
+            if (profileError) {
+                console.error("Error loading profile:", profileError);
+                showMessage("حدث خطأ في تحميل البيانات", "error");
+                return;
+            }
+            if (profile) {
+                document.getElementById('fullNameInput').value = profile.full_name || '';
+                document.getElementById('governorateSelect').value = profile.governorate || '';
+            }
+
+            // تحميل الصورة المحفوظة في localStorage وعرضها
+            const savedAvatar = loadAvatarFromLocalStorage();
+            if (savedAvatar) {
+                displayAvatar(savedAvatar);
+            }
+        }
+
+        async function saveProfile() {
+            const fullName = document.getElementById('fullNameInput').value.trim();
+            const governorate = document.getElementById('governorateSelect').value;
+
+            if (!fullName) {
+                showMessage("الرجاء إدخال الاسم الثلاثي", "error");
+                return;
+            }
+            if (!governorate) {
+                showMessage("الرجاء اختيار المحافظة", "error");
+                return;
+            }
+
+            // حفظ الاسم والمحافظة في Supabase (بدون الصورة)
+            const { data: existing } = await supabase
+                .from('profiles')
+                .select('id')
+                .eq('id', currentUser.id)
+                .maybeSingle();
+
+            let result;
+            if (existing) {
+                result = await supabase
+                    .from('profiles')
+                    .update({ full_name: fullName, governorate: governorate })
+                    .eq('id', currentUser.id);
+            } else {
+                result = await supabase
+                    .from('profiles')
+                    .insert([{ id: currentUser.id, full_name: fullName, governorate: governorate, role: 'user' }]);
+            }
+
+            if (result.error) {
+                console.error("Save error:", result.error);
+                showMessage("❌ فشل حفظ البيانات: " + (result.error.message || "خطأ غير معروف"), "error");
+            } else {
+                showMessage("✅ تم حفظ البيانات بنجاح", "success");
+            }
+        }
+
+        function showMessage(text, type) {
+            const msgDiv = document.getElementById('profileMessage');
+            msgDiv.textContent = text;
+            msgDiv.className = `message ${type === 'error' ? 'error' : 'success'}`;
+            msgDiv.style.display = 'block';
+            setTimeout(() => {
+                msgDiv.style.display = 'none';
+            }, 4000);
+        }
+
+        async function logout() {
+            // مسح الصورة المخزنة محلياً عند تسجيل الخروج (اختياري)
+            localStorage.removeItem('user_avatar');
+            await supabase.auth.signOut();
+            window.location.href = "index.html";
+        }
+
+        // ربط الأحداث
+        document.getElementById('saveBtn').addEventListener('click', saveProfile);
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+
+        // رفع الصورة
+        const avatarInput = document.getElementById('avatarInput');
+        const editAvatarBtn = document.getElementById('editAvatarBtn');
+        editAvatarBtn.addEventListener('click', () => avatarInput.click());
+        avatarInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleAvatarUpload(e.target.files[0]);
+            }
+        });
+
+        // التنقل عبر الشريط السفلي
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.getAttribute('data-page');
+                if (page) window.location.href = page;
+            });
+        });
+
+        loadProfile();
+    })();
+</script>
+</body>
+</html>

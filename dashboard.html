@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>الرئيسية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            height: 100vh;
+            overflow: hidden;
+            direction: rtl;
+        }
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            height: 100vh;
+            margin: 0 auto;
+            background-image: url(/happy-graduation-greeting-background-with-sketch-vector.jpg);
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.05);
+        }
+        .app-header {
+            padding: 1rem 1.2rem 0.8rem;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-title {
+            flex: 1;
+        }
+        .header-title h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e293b, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            margin: 0;
+            padding: 0;
+        }
+        .header-title p {
+            font-size: 0.7rem;
+            color: #1e293b;
+            margin-top: 0.2rem;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+        /* أيقونة الصورة */
+        .profile-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .profile-avatar i {
+            font-size: 1.5rem;
+            color: #3b82f6;
+        }
+        .profile-avatar:active {
+            transform: scale(0.95);
+        }
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.2rem;
+        }
+        .welcome-card {
+            background: linear-gradient(145deg, #3b82f6, #2563eb);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            color: white;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 10px 20px rgba(59,130,246,0.2);
+        }
+        .welcome-card h3 { font-size: 1.4rem; font-weight: 700; }
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .feature-card {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .feature-card i { font-size: 2rem; color: #3b82f6; }
+        .feature-card span { font-weight: 600; display: block; margin-top: 0.5rem; }
+        .admin-card {
+            background: linear-gradient(145deg, #f59e0b, #d97706);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .admin-card i { font-size: 2rem; color: white; }
+        .admin-card span { font-weight: 700; display: block; margin-top: 0.5rem; font-size: 0.9rem; }
+        .bottom-nav {
+            background: #ffffff;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 1rem 0.8rem;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: #3b82f6; background: rgba(59,130,246,0.1); padding: 0.3rem 0.8rem; border-radius: 2rem; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header">
+        <div class="header-title">
+            <h1>منصتي</h1>
+            <p>رحلتك التعليمية تبدأ من هنا</p>
+        </div>
+        <div class="profile-avatar" id="profileAvatarBtn">
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="welcome-card"><h3 id="userGreeting">مرحباً</h3><p>استعد لتحقيق أهدافك</p></div>
+        
+        <div class="grid-cards">
+            <div class="feature-card" data-link="lectures.html"><i class="fas fa-video"></i><span>المحاضرات</span></div>
+            <div class="feature-card" data-link="exams.html"><i class="fas fa-clipboard-list"></i><span>الاختبارات</span></div>
+            <div class="feature-card" data-link="books.html"><i class="fas fa-book-open"></i><span>الملازم</span></div>
+            <div class="feature-card" data-link="progress.html"><i class="fas fa-chart-line"></i><span>تقدمي</span></div>
+            <div class="feature-card" data-link="schedule.html"><i class="fas fa-calendar-week"></i><span>جدول الدروس</span></div>
+        </div>
+
+        <div id="adminSection" style="display: none;">
+            <div class="admin-card" data-link="admin.html">
+                <i class="fas fa-user-shield"></i>
+                <span>لوحة التحكم (أدمن)</span>
+            </div>
+        </div>
+    </div>
+    <div class="bottom-nav">
+        <button class="nav-item active" data-page="dashboard.html"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item" data-page="lectures.html"><i class="fas fa-chalkboard-user"></i><span>محاضرات</span></button>
+        <button class="nav-item" data-page="exams.html"><i class="fas fa-clipboard-list"></i><span>اختبارات</span></button>
+        <button class="nav-item" data-page="books.html"><i class="fas fa-book-open"></i><span>ملازم</span></button>
+    </div>
+</div>
+<script>
+    (function() {
+        if (!window.supabaseClient) {
+            const SUPABASE_URL = "https://oryctpjgducfvvsjxdnu.supabase.co";
+            const SUPABASE_ANON_KEY = "sb_publishable_wSR_nwwrGeGYCNdNpN8_sw_thUE0TvT";
+            window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+        const supabase = window.supabaseClient;
+
+        // === وظيفة تحديث الصورة من localStorage ===
+        function updateAvatarFromLocalStorage() {
+            const avatarContainer = document.getElementById('profileAvatarBtn');
+            if (!avatarContainer) return;
+            const savedAvatar = localStorage.getItem('user_avatar');
+            if (savedAvatar && savedAvatar !== 'null') {
+                avatarContainer.innerHTML = `<img src="${savedAvatar}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+            } else {
+                avatarContainer.innerHTML = '<i class="fas fa-user-circle"></i>';
+            }
+        }
+
+        async function checkSession() {
+            const { data: { session }, error } = await supabase.auth.getSession();
+            if (error || !session) {
+                window.location.href = "index.html";
+                return null;
+            }
+            const user = session.user;
+            let fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || "طالب";
+
+            const { data: profile, error: profileError } = await supabase
+                .from('profiles')
+                .select('full_name, role')
+                .eq('id', user.id)
+                .single();
+            
+            if (!profileError && profile) {
+                if (profile.full_name) fullName = profile.full_name;
+                const role = profile.role || 'user';
+                if (role === 'admin') {
+                    document.getElementById('adminSection').style.display = 'block';
+                }
+            } else {
+                await supabase
+                    .from('profiles')
+                    .insert([{ id: user.id, full_name: fullName, role: 'user' }]);
+            }
+            
+            document.getElementById('userGreeting').innerHTML = `مرحباً، ${fullName}`;
+            
+            // عرض الصورة المحفوظة محلياً
+            updateAvatarFromLocalStorage();
+            return session;
+        }
+        
+        checkSession();
+
+        // الضغط على الصورة يوجه إلى صفحة الملف الشخصي
+        const profileAvatar = document.getElementById('profileAvatarBtn');
+        if (profileAvatar) {
+            profileAvatar.addEventListener('click', () => {
+                window.location.href = "profile.html";
+            });
+        }
+
+        // الاستماع لأي تحديث في localStorage (إذا تم تغيير الصورة في profile.html)
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'user_avatar') {
+                updateAvatarFromLocalStorage();
+            }
+        });
+
+        // توجيه البطاقات والأزرار
+        document.querySelectorAll('.feature-card, .admin-card, .nav-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+                let link = el.getAttribute('data-link') || el.getAttribute('data-page');
+                if (link && link !== window.location.pathname.split('/').pop()) {
+                    window.location.href = link;
+                }
+            });
+        });
+    })();
+</script>
+</body>
+</html>

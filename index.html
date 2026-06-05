@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>تسجيل الدخول</title>
+    <!-- Google Fonts + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #0f0c1f, #02010a);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.2rem;
+            direction: rtl;
+        }
+
+        .glass-container {
+            max-width: 440px;
+            width: 100%;
+            background: rgba(20, 22, 37, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+            padding: 1.8rem 1.6rem 2.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .brand-icon {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+        .brand-icon i {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #b38eff, #6c5ce7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .brand-icon h2 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to left, #e2e2ff, #b9a9ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-top: 0.3rem;
+        }
+
+        .segmented {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 3rem;
+            display: flex;
+            padding: 0.35rem;
+            margin-bottom: 2rem;
+            gap: 0.3rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .segmented-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0.8rem 0;
+            border-radius: 2.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #ccccee;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            backdrop-filter: blur(4px);
+        }
+        .segmented-btn i {
+            font-size: 0.9rem;
+        }
+        .segmented-btn.active {
+            background: #2a2b4a;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 0.5px solid rgba(255,255,240,0.2);
+        }
+
+        .form-panel {
+            display: none;
+            animation: fadeUp 0.35s ease forwards;
+        }
+        .form-panel.active {
+            display: block;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .field {
+            margin-bottom: 1.3rem;
+            position: relative;
+        }
+        .field i.input-icon {
+            position: absolute;
+            right: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8f8fc2;
+            font-size: 1rem;
+            pointer-events: none;
+            transition: 0.2s;
+        }
+        .field input {
+            width: 100%;
+            background: rgba(12, 10, 28, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem;
+            padding: 1rem 3rem 1rem 1.2rem;
+            font-size: 0.9rem;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #f0f0ff;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .field input:focus {
+            border-color: #9c7eff;
+            background: rgba(20, 18, 40, 0.9);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.3);
+        }
+        .field input::placeholder {
+            color: #6a6a8b;
+            font-weight: 400;
+        }
+        .toggle-pass {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #9a9acf;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-gradient {
+            width: 100%;
+            background: linear-gradient(100deg, #6c5ce7, #a469f0);
+            border: none;
+            border-radius: 3rem;
+            padding: 1rem 0;
+            font-weight: 700;
+            font-size: 1rem;
+            font-family: 'Space Grotesk', sans-serif;
+            color: white;
+            margin: 0.7rem 0 1rem;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 14px rgba(108, 92, 231, 0.3);
+        }
+        .btn-gradient:active {
+            transform: scale(0.97);
+        }
+
+        .alert {
+            font-size: 0.75rem;
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            text-align: center;
+            margin-bottom: 0.9rem;
+            font-weight: 500;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+        }
+        .alert-error {
+            color: #ffb4b4;
+            background: rgba(220, 60, 60, 0.2);
+            border-right: 2px solid #ff6a6a;
+        }
+        .alert-success {
+            color: #b7ffcf;
+            background: rgba(50, 200, 120, 0.18);
+            border-right: 2px solid #7effb2;
+        }
+        .helper {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .helper button {
+            background: none;
+            border: none;
+            color: #bcb0ff;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: 0.2s;
+        }
+        .helper button:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        @media (max-width: 480px) {
+            .glass-container {
+                padding: 1.5rem;
+            }
+            .segmented-btn {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-container">
+    <div class="brand-icon">
+        <i class="fas fa-moon-stars"></i>
+        <h2>أفق</h2>
+    </div>
+
+    <div class="segmented">
+        <button class="segmented-btn active" data-tab="login"><i class="fas fa-arrow-right-to-bracket"></i> دخول</button>
+        <button class="segmented-btn" data-tab="signup"><i class="fas fa-user-plus"></i> حساب</button>
+        <button class="segmented-btn" data-tab="forgot"><i class="fas fa-key"></i> استعادة</button>
+    </div>
+
+    <div class="form-panels">
+        <!-- تسجيل الدخول -->
+        <div id="loginPanel" class="form-panel active">
+            <form id="loginForm">
+                <div class="field">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="loginEmail" placeholder="البريد الإلكتروني" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="loginPassword" placeholder="كلمة المرور" autocomplete="current-password" required>
+                    <button type="button" class="toggle-pass" data-target="loginPassword"><i class="far fa-eye-slash"></i></button>
+                </div>
+                <button type="submit" class="btn-gradient"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+                <div id="loginMsg" class="alert" style="display: none;"></div>
+                <div class="helper">
+                    <button type="button" class="helper-link" data-switch="forgot">نسيت كلمة المرور؟</button>
+                    <button type="button" class="helper-link" data-switch="signup">إنشاء حساب جديد</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- إنشاء حساب -->
+        <div id="signupPanel" class="form-panel">
+            <form id="signupForm">
+                <div class="field">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="signupName" placeholder="الاسم الكامل" autocomplete="name" required>
+                </div>
+                <div class="field">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="signupEmail" placeholder="البريد الإلكتروني" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="signupPassword" placeholder="كلمة المرور" required>
+                    <button type="button" class="toggle-pass" data-target="signupPassword"><i class="far fa-eye-slash"></i></button>
+                </div>
+                <div class="field">
+                    <i class="fas fa-check input-icon"></i>
+                    <input type="password" id="signupConfirm" placeholder="تأكيد كلمة المرور" required>
+                    <button type="button" class="toggle-pass" data-target="signupConfirm"><i class="far fa-eye-slash"></i></button>
+                </div>
+                <button type="submit" class="btn-gradient"><i class="fas fa-user-check"></i> إنشاء الحساب</button>
+                <div id="signupMsg" class="alert" style="display: none;"></div>
+                <div class="helper">
+                    <button type="button" class="helper-link" data-switch="login">لديك حساب؟ دخول</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- استعادة كلمة المرور -->
+        <div id="forgotPanel" class="form-panel">
+            <form id="forgotForm">
+                <div class="field">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="forgotEmail" placeholder="بريدك الإلكتروني" autocomplete="email" required>
+                </div>
+                <button type="submit" class="btn-gradient"><i class="fas fa-paper-plane"></i> إرسال رابط الاستعادة</button>
+                <div id="forgotMsg" class="alert" style="display: none;"></div>
+                <div class="helper">
+                    <button type="button" class="helper-link" data-switch="login">تذكرت كلمة السر؟ تسجيل الدخول</button>
+                    <button type="button" class="helper-link" data-switch="signup">حساب جديد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // بيانات Supabase المقدمة من المستخدم
+        const SUPABASE_URL = "https://oryctpjgducfvvsjxdnu.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_wSR_nwwrGeGYCNdNpN8_sw_thUE0TvT";
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // ========== التحقق من وجود جلسة نشطة (حفظ الجلسة) ==========
+        (async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                // إذا كان المستخدم مسجلاً بالفعل، وجهه مباشرة إلى لوحة التحكم
+                window.location.replace("dashboard.html");
+            }
+        })();
+        // ============================================================
+        
+        // دوال الترجمة والرسائل
+        function translateError(err) {
+            if (!err) return "حدث خطأ، حاول مجدداً";
+            const msg = err.message?.toLowerCase() || "";
+            if (msg.includes("invalid login credentials")) return "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+            if (msg.includes("email not confirmed")) return "📧 لم يتم تأكيد بريدك الإلكتروني. تحقق من صندوق الوارد.";
+            if (msg.includes("user already registered")) return "⚠️ هذا البريد مسجل مسبقاً. يمكنك تسجيل الدخول مباشرة.";
+            if (msg.includes("password should be at least 6 characters")) return "🔒 كلمة المرور يجب أن تحتوي على 6 أحرف على الأقل.";
+            if (msg.includes("request password reset")) return "✉️ فشل إرسال رابط الاستعادة، تحقق من البريد.";
+            if (msg.includes("rate limit")) return "⏳ عدد المحاولات كبير، انتظر قليلاً ثم حاول مجدداً.";
+            if (msg.includes("network")) return "🌐 مشكلة في الاتصال، تأكد من الإنترنت.";
+            return `⚠️ ${err.message || "خطأ غير متوقع"}`;
+        }
+        
+        function showMsg(element, text, type) {
+            if (!element) return;
+            element.innerText = text;
+            element.style.display = "block";
+            element.className = `alert ${type === "error" ? "alert-error" : "alert-success"}`;
+            if (type === "success") {
+                setTimeout(() => { 
+                    if (element.style.display === "block") element.style.display = "none"; 
+                }, 5000);
+            }
+        }
+        
+        function switchPanel(panelId) {
+            document.querySelectorAll('.form-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(`${panelId}Panel`).classList.add('active');
+            document.querySelectorAll('.segmented-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-tab') === panelId) btn.classList.add('active');
+            });
+            ["loginMsg","signupMsg","forgotMsg"].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.style.display = 'none';
+            });
+            if(panelId === 'login') {
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+            } else if(panelId === 'signup') {
+                document.getElementById('signupName').value = '';
+                document.getElementById('signupEmail').value = '';
+                document.getElementById('signupPassword').value = '';
+                document.getElementById('signupConfirm').value = '';
+            } else if(panelId === 'forgot') {
+                document.getElementById('forgotEmail').value = '';
+            }
+        }
+        
+        document.querySelectorAll('.segmented-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tab = btn.getAttribute('data-tab');
+                if(tab) switchPanel(tab);
+            });
+        });
+        document.querySelectorAll('.helper-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const target = link.getAttribute('data-switch');
+                if(target) switchPanel(target);
+            });
+        });
+        
+        // تسجيل الدخول + توجيه إلى dashboard.html
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const msgDiv = document.getElementById('loginMsg');
+            
+            if(!email || !password) {
+                showMsg(msgDiv, "✉️ الرجاء ملء البريد الإلكتروني وكلمة المرور.", "error");
+                return;
+            }
+            try {
+                const { error } = await supabase.auth.signInWithPassword({ email, password });
+                if(error) throw error;
+                // تم تسجيل الدخول بنجاح -> توجيه إلى dashboard.html
+                window.location.href = "dashboard.html";
+            } catch(err) {
+                showMsg(msgDiv, translateError(err), "error");
+            }
+        });
+        
+        // إنشاء حساب
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fullName = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('signupConfirm').value;
+            const msgDiv = document.getElementById('signupMsg');
+            
+            if(!fullName) {
+                showMsg(msgDiv, "✏️ الرجاء إدخال الاسم الكامل.", "error");
+                return;
+            }
+            if(!email || !/^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(email)) {
+                showMsg(msgDiv, "📧 البريد الإلكتروني غير صالح.", "error");
+                return;
+            }
+            if(!password || password.length < 6) {
+                showMsg(msgDiv, "🔐 كلمة المرور يجب أن تكون 6 أحرف أو أكثر.", "error");
+                return;
+            }
+            if(password !== confirm) {
+                showMsg(msgDiv, "⚠️ كلمة المرور وتأكيدها غير متطابقين.", "error");
+                return;
+            }
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: { data: { full_name: fullName } }
+                });
+                if(error) throw error;
+                if (data?.user?.identities?.length === 0) {
+                    showMsg(msgDiv, "⚠️ هذا البريد مسجل بالفعل. يُرجى تسجيل الدخول.", "error");
+                    return;
+                }
+                let successText = `🎉 أهلاً ${fullName}! تم إنشاء الحساب.`;
+                if(data?.user?.confirmation_sent_at) successText += ` تم إرسال رابط التفعيل إلى بريدك.`;
+                else successText += ` يمكنك الآن تسجيل الدخول.`;
+                showMsg(msgDiv, successText, "success");
+                setTimeout(() => switchPanel('login'), 2200);
+            } catch(err) {
+                showMsg(msgDiv, translateError(err), "error");
+            }
+        });
+        
+        // استعادة كلمة المرور
+        document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value.trim();
+            const msgDiv = document.getElementById('forgotMsg');
+            
+            if(!email || !/^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(email)) {
+                showMsg(msgDiv, "📧 الرجاء إدخال بريد إلكتروني صحيح.", "error");
+                return;
+            }
+            try {
+                const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + window.location.pathname,
+                });
+                if(error) throw error;
+                showMsg(msgDiv, `📨 تم إرسال رابط إعادة تعيين كلمة المرور إلى ${email}.`, "success");
+                document.getElementById('forgotEmail').value = '';
+                setTimeout(() => switchPanel('login'), 3000);
+            } catch(err) {
+                showMsg(msgDiv, translateError(err), "error");
+            }
+        });
+        
+        // إظهار/إخفاء كلمة المرور
+        document.querySelectorAll('.toggle-pass').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                if(input) {
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    const icon = this.querySelector('i');
+                    if(icon) {
+                        if(type === 'text') {
+                            icon.classList.remove('fa-eye-slash');
+                            icon.classList.add('fa-eye');
+                        } else {
+                            icon.classList.remove('fa-eye');
+                            icon.classList.add('fa-eye-slash');
+                        }
+                    }
+                }
+            });
+        });
+        
+        // إخفاء الرسائل عند بدء الكتابة
+        document.querySelectorAll('input').forEach(inp => {
+            inp.addEventListener('focus', function() {
+                const parentPanel = this.closest('.form-panel');
+                if(parentPanel) {
+                    const msgBox = parentPanel.querySelector('.alert');
+                    if(msgBox && msgBox.style.display === 'block') msgBox.style.display = 'none';
+                }
+            });
+        });
+    })();
+</script>
+</body>
+</html>

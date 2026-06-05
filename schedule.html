@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>جدول الدروس - منصتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            height: 100vh;
+            overflow: hidden;
+            direction: rtl;
+        }
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.05);
+        }
+        .app-header {
+            padding: 1.5rem 1.2rem 0.8rem;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .app-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f172a, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.2rem;
+        }
+        /* بطاقة اليوم */
+        .day-card {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+        .day-header {
+            background: #ffffff;
+            padding: 1rem;
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .day-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .lessons-list {
+            padding: 0.5rem 0;
+        }
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .lesson-item:last-child {
+            border-bottom: none;
+        }
+        .lesson-icon {
+            width: 40px;
+            height: 40px;
+            background: #e2e8f0;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #3b82f6;
+        }
+        .lesson-info {
+            flex: 1;
+        }
+        .lesson-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .lesson-detail {
+            font-size: 0.7rem;
+            color: #475569;
+        }
+        .rest-day {
+            text-align: center;
+            padding: 1.5rem;
+            color: #f59e0b;
+            font-weight: 600;
+        }
+        /* بطاقة الورقة (النشاط الإضافي) */
+        .paper-card {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-radius: 1.5rem;
+            margin-bottom: 1.2rem;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid #fcd34d;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .paper-card:active {
+            transform: scale(0.98);
+        }
+        .paper-title {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #b45309;
+        }
+        .paper-subtitle {
+            font-size: 0.7rem;
+            color: #92400e;
+            margin-top: 0.2rem;
+        }
+        .bottom-nav {
+            background: #ffffff;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 1rem 0.8rem;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .nav-item i {
+            font-size: 1.5rem;
+        }
+        .nav-item.active {
+            color: #3b82f6;
+            background: rgba(59,130,246,0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header">
+        <h1>📅 جدول الدروس</h1>
+    </div>
+    <div class="main-content" id="scheduleContainer"></div>
+    <div class="bottom-nav">
+        <button class="nav-item" data-page="dashboard.html"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item" data-page="lectures.html"><i class="fas fa-chalkboard-user"></i><span>محاضرات</span></button>
+        <button class="nav-item" data-page="exams.html"><i class="fas fa-clipboard-list"></i><span>اختبارات</span></button>
+        <button class="nav-item" data-page="books.html"><i class="fas fa-book-open"></i><span>ملازم</span></button>
+        <button class="nav-item active"><i class="fas fa-calendar-week"></i><span>جدول الدروس</span></button>
+        <button class="nav-item" data-page="profile.html"><i class="fas fa-user"></i><span>ملفي</span></button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // بيانات الجدول الأساسية
+        const weeklySchedule = {
+            "الأحد": [
+                { subject: "الأحياء", lecture: "المحاضرة 1", icon: "fas fa-dna" },
+                { subject: "الفيزياء", lecture: "المحاضرة 1", icon: "fas fa-atom" },
+                { subject: "الرياضيات", lecture: "المحاضرة 1", icon: "fas fa-calculator" }
+            ],
+            "الإثنين": [
+                { subject: "الفيزياء", lecture: "المحاضرة 1", icon: "fas fa-atom" },
+                { subject: "الكيمياء", lecture: "المحاضرة 1", icon: "fas fa-flask" },
+                { subject: "اللغة الإنكليزية", lecture: "المحاضرة 1", icon: "fas fa-language" }
+            ],
+            "الثلاثاء": [
+                { subject: "الأحياء", lecture: "المحاضرة 1", icon: "fas fa-dna" },
+                { subject: "الرياضيات", lecture: "المحاضرة 1", icon: "fas fa-calculator" },
+                { subject: "اللغة العربية", lecture: "المحاضرة 1", icon: "fas fa-book-open" },
+                { subject: "اللغة الإنكليزية", lecture: "المحاضرة 1", icon: "fas fa-language" }
+            ],
+            "الأربعاء": [
+                { subject: "الفيزياء", lecture: "المحاضرة 1", icon: "fas fa-atom" },
+                { subject: "الكيمياء", lecture: "المحاضرة 1", icon: "fas fa-flask" },
+                { subject: "اللغة الإنكليزية", lecture: "المحاضرة 1", icon: "fas fa-language" }
+            ],
+            "الخميس": [
+                { subject: "الأحياء", lecture: "المحاضرة 1", icon: "fas fa-dna" },
+                { subject: "الرياضيات", lecture: "المحاضرة 1", icon: "fas fa-calculator" },
+                { subject: "اللغة العربية", lecture: "المحاضرة 1", icon: "fas fa-book-open" }
+            ],
+            "الجمعة": null,
+            "السبت": [
+                { subject: "الفيزياء", lecture: "المحاضرة 1", icon: "fas fa-atom" },
+                { subject: "الكيمياء", lecture: "المحاضرة 1", icon: "fas fa-flask" },
+                { subject: "اللغة العربية", lecture: "المحاضرة 1", icon: "fas fa-book-open" },
+                { subject: "الرياضيات", lecture: "المحاضرة 1", icon: "fas fa-calculator" }
+            ]
+        };
+
+        // الأيام مرتبة مع الأوراق المطلوبة بينها (الورقة بين كل يومين)
+        // الترتيب حسب طلبك: بين الأحد والاثنين ورقة أدب، بين الاثنين والثلاثاء ورقة إسلامية، بين الثلاثاء والأربعاء ورقة أدب،
+        // بين الأربعاء والخميس ورقة إسلامية، بين الخميس والجمعة ورقة أدب (الجمعة استراحة)، بين الجمعة والسبت ورقة إسلامية.
+        const daysWithPapers = [
+            { type: "day", day: "الأحد" },
+            { type: "paper", name: "ورقة أدب", icon: "fas fa-feather-alt", message: "مراجعة الأدب العربي" },
+            { type: "day", day: "الإثنين" },
+            { type: "paper", name: "ورقة إسلامية", icon: "fas fa-mosque", message: "تلاوة وتدبر" },
+            { type: "day", day: "الثلاثاء" },
+            { type: "paper", name: "ورقة أدب", icon: "fas fa-feather-alt", message: "مراجعة الأدب العربي" },
+            { type: "day", day: "الأربعاء" },
+            { type: "paper", name: "ورقة إسلامية", icon: "fas fa-mosque", message: "تلاوة وتدبر" },
+            { type: "day", day: "الخميس" },
+            { type: "paper", name: "ورقة أدب", icon: "fas fa-feather-alt", message: "مراجعة الأدب العربي" },
+            { type: "day", day: "الجمعة" },
+            { type: "paper", name: "ورقة إسلامية", icon: "fas fa-mosque", message: "تلاوة وتدبر" },
+            { type: "day", day: "السبت" }
+        ];
+
+        function renderSchedule() {
+            const container = document.getElementById('scheduleContainer');
+            container.innerHTML = '';
+
+            for (let item of daysWithPapers) {
+                if (item.type === "day") {
+                    const day = item.day;
+                    const lessons = weeklySchedule[day];
+                    const dayCard = document.createElement('div');
+                    dayCard.className = 'day-card';
+                    // رأس اليوم
+                    const headerDiv = document.createElement('div');
+                    headerDiv.className = 'day-header';
+                    headerDiv.innerHTML = `<div class="day-name">${day}</div>`;
+                    dayCard.appendChild(headerDiv);
+                    const lessonsDiv = document.createElement('div');
+                    lessonsDiv.className = 'lessons-list';
+                    if (lessons === null) {
+                        const restDiv = document.createElement('div');
+                        restDiv.className = 'rest-day';
+                        restDiv.innerHTML = '<i class="fas fa-coffee"></i> استراحة / مراجعة ذاتية';
+                        lessonsDiv.appendChild(restDiv);
+                    } else {
+                        lessons.forEach(lesson => {
+                            const lessonItem = document.createElement('div');
+                            lessonItem.className = 'lesson-item';
+                            lessonItem.innerHTML = `
+                                <div class="lesson-icon"><i class="${lesson.icon}"></i></div>
+                                <div class="lesson-info">
+                                    <div class="lesson-title">${lesson.subject}</div>
+                                    <div class="lesson-detail">${lesson.lecture}</div>
+                                </div>
+                            `;
+                            lessonsDiv.appendChild(lessonItem);
+                        });
+                    }
+                    dayCard.appendChild(lessonsDiv);
+                    container.appendChild(dayCard);
+                } 
+                else if (item.type === "paper") {
+                    const paperCard = document.createElement('div');
+                    paperCard.className = 'paper-card';
+                    paperCard.innerHTML = `
+                        <div><i class="${item.icon}" style="font-size: 1.5rem; color: #b45309;"></i></div>
+                        <div class="paper-title">📄 ${item.name}</div>
+                        <div class="paper-subtitle">${item.message}</div>
+                    `;
+                    // عند النقر على الورقة يمكن فتح محتوى إضافي (مثل نصيحة أو رابط)
+                    paperCard.addEventListener('click', () => {
+                        alert(`✨ ${item.name}\n${item.message}\nيمكنك مراجعة المادة من خلال الملازم والمحاضرات.`);
+                    });
+                    container.appendChild(paperCard);
+                }
+            }
+        }
+
+        async function checkSession() {
+            if (!window.supabaseClient) {
+                const SUPABASE_URL = "https://oryctpjgducfvvsjxdnu.supabase.co";
+                const SUPABASE_ANON_KEY = "sb_publishable_wSR_nwwrGeGYCNdNpN8_sw_thUE0TvT";
+                window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+            const supabase = window.supabaseClient;
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = "index.html";
+            }
+        }
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.getAttribute('data-page');
+                if (page) window.location.href = page;
+            });
+        });
+
+        checkSession().catch(() => {}).finally(() => {
+            renderSchedule();
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>المحاضرات - منصتي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* نفس الأنماط السابقة مع إضافة .teacher-avatar */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            height: 100vh;
+            overflow: hidden;
+            direction: rtl;
+        }
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.05);
+        }
+        .app-header {
+            padding: 1.5rem 1.2rem 0.8rem;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .app-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f172a, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.2rem;
+        }
+        .card {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .card:active { transform: scale(0.98); }
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: #e2e8f0;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #3b82f6;
+        }
+        .teacher-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 1rem;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+        .card-info { flex: 1; }
+        .card-info h4 { font-size: 1.1rem; font-weight: 700; }
+        .card-info p { font-size: 0.75rem; color: #475569; }
+        .video-card {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .video-thumb {
+            width: 60px;
+            height: 60px;
+            background: #1e293b;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+        }
+        .video-info { flex: 1; }
+        .video-info h4 { font-size: 0.9rem; font-weight: 700; }
+        .video-info p { font-size: 0.7rem; color: #475569; }
+        .duration { font-size: 0.7rem; color: #3b82f6; }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            color: #3b82f6;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 2rem;
+        }
+        .back-btn:hover { background: #eef2ff; }
+        .search-box {
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 2.5rem 0.8rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-size: 0.9rem;
+            background: white;
+            padding-right: 2.5rem;
+        }
+        .search-box i {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        .clear-search {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .bottom-nav {
+            background: #ffffff;
+            border-top: 1px solid #eef2f6;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 1rem 0.8rem;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: #3b82f6; background: rgba(59,130,246,0.1); padding: 0.3rem 0.8rem; border-radius: 2rem; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 2rem;
+            overflow: hidden;
+        }
+        .modal-video {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: none;
+        }
+        .modal-close {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.7rem;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header"><h1>المحاضرات</h1></div>
+    <div class="main-content" id="mainContent"></div>
+    <div class="bottom-nav">
+        <button class="nav-item" data-page="dashboard.html"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item active"><i class="fas fa-chalkboard-user"></i><span>محاضرات</span></button>
+        <button class="nav-item" data-page="exams.html"><i class="fas fa-clipboard-list"></i><span>اختبارات</span></button>
+        <button class="nav-item" data-page="books.html"><i class="fas fa-book-open"></i><span>ملازم</span></button>
+        <button class="nav-item" data-page="profile.html"><i class="fas fa-user"></i><span>ملفي</span></button>
+    </div>
+</div>
+
+<div id="videoModal" class="modal">
+    <div class="modal-content">
+        <iframe id="modalIframe" class="modal-video" src="" frameborder="0" allowfullscreen></iframe>
+        <button class="modal-close" id="closeModalBtn">إغلاق</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        if (!window.supabaseClient) {
+            const SUPABASE_URL = "https://oryctpjgducfvvsjxdnu.supabase.co";
+            const SUPABASE_ANON_KEY = "sb_publishable_wSR_nwwrGeGYCNdNpN8_sw_thUE0TvT";
+            window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+        const supabase = window.supabaseClient;
+
+        const subjectsList = [
+            { name: "الرياضيات", icon: "fas fa-calculator" },
+            { name: "الكيمياء", icon: "fas fa-flask" },
+            { name: "الفيزياء", icon: "fas fa-atom" },
+            { name: "الأحياء", icon: "fas fa-dna" },
+            { name: "التربية الإسلامية", icon: "fas fa-mosque" },
+            { name: "اللغة الإنكليزية", icon: "fas fa-language" },
+            { name: "الأدب العربي", icon: "fas fa-feather-alt" },
+            { name: "اللغة العربية", icon: "fas fa-book-open" }
+        ];
+
+        let teachers = [], classes = [], videos = [];
+        let selectedSubject = null, selectedTeacherId = null, selectedClassId = null;
+        let currentUserId = null;
+
+        async function checkSession() {
+            const { data: { session }, error } = await supabase.auth.getSession();
+            if (error || !session) { window.location.href = "index.html"; return false; }
+            currentUserId = session.user.id;
+            return true;
+        }
+
+        async function loadTeachers(subjectName) {
+            const { data } = await supabase
+                .from('teachers')
+                .select('*')
+                .eq('subject_name', subjectName)
+                .order('name');
+            teachers = data || [];
+            renderTeachers();
+        }
+
+        async function loadClasses() {
+            const { data } = await supabase.from('classes').select('*').order('display_order');
+            classes = data || [];
+            renderClasses();
+        }
+
+        async function loadVideos(teacherId, classId) {
+            const { data } = await supabase
+                .from('videos')
+                .select('*')
+                .eq('teacher_id', teacherId)
+                .eq('class_id', classId)
+                .order('created_at', { ascending: false });
+            videos = data || [];
+            renderVideos();
+        }
+
+        async function recordWatch(videoId) {
+            if (!currentUserId || !videoId) return;
+            await supabase
+                .from('user_video_watch')
+                .upsert({ user_id: currentUserId, video_id: videoId, watched: true, watched_at: new Date() }, { onConflict: 'user_id, video_id' });
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('mainContent');
+            container.innerHTML = '';
+            subjectsList.forEach(subject => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-icon"><i class="${subject.icon}"></i></div>
+                    <div class="card-info">
+                        <h4>${escapeHtml(subject.name)}</h4>
+                        <p>اضغط لعرض المدرسين</p>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    selectedSubject = subject.name;
+                    loadTeachers(selectedSubject);
+                });
+                container.appendChild(card);
+            });
+        }
+
+        function renderTeachers() {
+            const container = document.getElementById('mainContent');
+            container.innerHTML = '';
+            const backBtn = document.createElement('button');
+            backBtn.className = 'back-btn';
+            backBtn.innerHTML = '<i class="fas fa-arrow-right"></i> العودة إلى المواد';
+            backBtn.addEventListener('click', () => renderSubjects());
+            container.appendChild(backBtn);
+            if (teachers.length === 0) {
+                const msg = document.createElement('div');
+                msg.className = 'no-data';
+                msg.innerText = '👨‍🏫 لا يوجد مدرسون لهذه المادة حالياً';
+                container.appendChild(msg);
+                return;
+            }
+            const searchDiv = document.createElement('div');
+            searchDiv.className = 'search-box';
+            searchDiv.innerHTML = `
+                <i class="fas fa-search"></i>
+                <input type="text" id="teacherSearchInput" placeholder="🔍 ابحث عن مدرس...">
+                <button class="clear-search" id="clearSearchBtn" style="display: none;"><i class="fas fa-times-circle"></i></button>
+            `;
+            container.appendChild(searchDiv);
+            const teachersContainer = document.createElement('div');
+            teachersContainer.id = 'teachersContainer';
+            container.appendChild(teachersContainer);
+
+            function displayFilteredTeachers(keyword) {
+                const filtered = teachers.filter(t => t.name.includes(keyword));
+                teachersContainer.innerHTML = '';
+                if (filtered.length === 0) {
+                    const noResult = document.createElement('div');
+                    noResult.className = 'no-data';
+                    noResult.innerText = '😕 لا يوجد مدرس بهذا الاسم';
+                    teachersContainer.appendChild(noResult);
+                    return;
+                }
+                filtered.forEach(teacher => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    const avatarHtml = teacher.avatar_url
+                        ? `<img src="${escapeHtml(teacher.avatar_url)}" class="teacher-avatar" style="width:50px;height:50px;object-fit:cover;border-radius:1rem;">`
+                        : `<div class="card-icon"><i class="fas fa-chalkboard-user"></i></div>`;
+                    card.innerHTML = `
+                        ${avatarHtml}
+                        <div class="card-info">
+                            <h4>${escapeHtml(teacher.name)}</h4>
+                            <p>اختر هذا المدرس لعرض الفصول</p>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => {
+                        selectedTeacherId = teacher.id;
+                        loadClasses();
+                    });
+                    teachersContainer.appendChild(card);
+                });
+            }
+            const searchInput = document.getElementById('teacherSearchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const handleSearch = () => {
+                const keyword = searchInput.value.trim();
+                if (keyword) clearBtn.style.display = 'block';
+                else clearBtn.style.display = 'none';
+                displayFilteredTeachers(keyword);
+            };
+            searchInput.addEventListener('input', handleSearch);
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                handleSearch();
+                searchInput.focus();
+            });
+            displayFilteredTeachers('');
+        }
+
+        function renderClasses() {
+            const container = document.getElementById('mainContent');
+            container.innerHTML = '';
+            const backBtn = document.createElement('button');
+            backBtn.className = 'back-btn';
+            backBtn.innerHTML = '<i class="fas fa-arrow-right"></i> العودة إلى المدرسين';
+            backBtn.addEventListener('click', () => loadTeachers(selectedSubject));
+            container.appendChild(backBtn);
+            if (classes.length === 0) {
+                const msg = document.createElement('div');
+                msg.className = 'no-data';
+                msg.innerText = '📖 لا توجد فصول متاحة';
+                container.appendChild(msg);
+                return;
+            }
+            classes.forEach(cls => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-icon"><i class="fas fa-layer-group"></i></div>
+                    <div class="card-info">
+                        <h4>${escapeHtml(cls.name)}</h4>
+                        <p>اختر الفصل لعرض المحاضرات</p>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    selectedClassId = cls.id;
+                    loadVideos(selectedTeacherId, selectedClassId);
+                });
+                container.appendChild(card);
+            });
+        }
+
+        function renderVideos() {
+            const container = document.getElementById('mainContent');
+            container.innerHTML = '';
+            const backBtn = document.createElement('button');
+            backBtn.className = 'back-btn';
+            backBtn.innerHTML = '<i class="fas fa-arrow-right"></i> العودة إلى الفصول';
+            backBtn.addEventListener('click', () => loadClasses());
+            container.appendChild(backBtn);
+            if (videos.length === 0) {
+                const msg = document.createElement('div');
+                msg.className = 'no-data';
+                msg.innerText = '🎬 لا توجد محاضرات في هذا الفصل لهذا المدرس';
+                container.appendChild(msg);
+                return;
+            }
+            videos.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.innerHTML = `
+                    <div class="video-thumb"><i class="fas fa-play-circle"></i></div>
+                    <div class="video-info">
+                        <h4>${escapeHtml(video.title)}</h4>
+                        <p>${escapeHtml(video.description || '')}</p>
+                        <span class="duration">⏱️ ${video.duration || 'غير محدد'}</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    openVideo(video.video_url, video.id);
+                });
+                container.appendChild(card);
+            });
+        }
+
+        function openVideo(url, videoId) {
+            const modal = document.getElementById('videoModal');
+            const iframe = document.getElementById('modalIframe');
+            let embedUrl = url;
+            if (url.includes('youtube.com/watch?v=')) {
+                const videoIdParam = url.split('v=')[1]?.split('&')[0];
+                if (videoIdParam) embedUrl = `https://www.youtube.com/embed/${videoIdParam}`;
+            } else if (url.includes('youtu.be/')) {
+                const videoIdParam = url.split('youtu.be/')[1]?.split('?')[0];
+                if (videoIdParam) embedUrl = `https://www.youtube.com/embed/${videoIdParam}`;
+            }
+            iframe.src = embedUrl;
+            modal.style.display = 'flex';
+            if (videoId) recordWatch(videoId);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('videoModal');
+            const iframe = document.getElementById('modalIframe');
+            iframe.src = '';
+            modal.style.display = 'none';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+        }
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.getAttribute('data-page');
+                if (page) window.location.href = page;
+            });
+        });
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('videoModal')) closeModal();
+        });
+
+        (async () => {
+            const ok = await checkSession();
+            if (ok) renderSubjects();
+        })();
+    })();
+</script>
+</body>
+</html>
